@@ -1,0 +1,22 @@
+[package]
+name = "rust-browser-win"
+version = "0.1.0"
+edition = "2021"
+description = "RustBrowser for Windows 11 (WebView2)"
+
+[[bin]]
+name = "rust-browser"
+path = "src/main.rs"
+
+[workspace]
+
+[dependencies]
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde_json = "1.0.157"
+tao = "0.38.0"
+wry = "0.58.2"
+
+[profile.release]
+opt-level = 2
+strip = true
+lto = false

@@ -1,0 +1,64 @@
+name: Windows build
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "win/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: win
+
+      - name: Build release
+        working-directory: win
+        run: cargo build --release
+
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item win\target\release\rust-browser.exe dist\
+          Copy-Item README.md dist\
+          Copy-Item docs\INSTALL-WINDOWS-11.md dist\ -ErrorAction SilentlyContinue
+          Get-ChildItem dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-browser-windows
+          path: dist/**
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: RustBrowser per Windows 11 (build automatica)
+          body: |
+            Build automatica del port nativo Windows (WebView2).
+
+            Scarica `rust-browser.exe` e avvialo. Richiede Microsoft Edge WebView2 Runtime,
+            già presente su Windows 11 aggiornato.
+
+            Limiti noti: niente estensioni, niente sincronizzazione, niente gestore password.
+            I cookie di Chrome non sono importabili (cifratura DPAPI di Windows).
+          files: dist/rust-browser.exe
+          prerelease: true
+          make_latest: false

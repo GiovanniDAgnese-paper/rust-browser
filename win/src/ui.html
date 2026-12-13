@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>RustBrowser</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px "Segoe UI", system-ui, sans-serif; background: #202124;
+         color: #e8eaed; user-select: none; overflow: hidden; height: 88px; }
+  #tabs { display: flex; align-items: center; gap: 4px; padding: 6px 6px 0; height: 38px; }
+  #tablist { display: flex; gap: 4px; overflow: hidden; }
+  .tab { display: flex; align-items: center; gap: 8px; min-width: 130px; max-width: 220px;
+         padding: 7px 10px; border-radius: 8px 8px 0 0; background: #292a2d; cursor: pointer; }
+  .tab.active { background: #35363a; }
+  .tab span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab b { font-weight: 400; opacity: .55; padding: 0 2px; }
+  .tab b:hover { opacity: 1; }
+  .icon { width: 32px; height: 32px; border: 0; border-radius: 16px; background: #292a2d;
+          color: #e8eaed; font-size: 15px; cursor: pointer; }
+  .icon:hover, .tab b:hover { background: #3c4043; }
+  #newtab { width: 28px; height: 28px; border: 0; border-radius: 14px; background: #292a2d;
+            color: #e8eaed; font-size: 17px; cursor: pointer; margin-left: 4px; }
+  #nav { display: flex; align-items: center; gap: 6px; padding: 4px 6px 8px; }
+  #url { flex: 1; height: 32px; border-radius: 16px; border: 1px solid #3c4043;
+         background: #292a2d; color: #e8eaed; padding: 0 14px; font-size: 13px; outline: none; }
+  #url:focus { border-color: #8ab4f8; background: #202124; }
+  #star.on { color: #fdd663; }
+  #menu { position: absolute; top: 74px; right: 8px; min-width: 250px; padding: 6px;
+          background: #292a2d; border: 1px solid #3c4043; border-radius: 10px;
+          box-shadow: 0 10px 28px rgba(0,0,0,.65); display: none; z-index: 10; }
+  #menu.open { display: block; }
+  #menu button { display: flex; justify-content: space-between; width: 100%; padding: 8px 10px;
+                 border: 0; border-radius: 6px; background: transparent; color: #e8eaed;
+                 font: 13px "Segoe UI", system-ui, sans-serif; cursor: pointer; text-align: left; }
+  #menu button:hover { background: #3c4043; }
+  #menu small { opacity: .5; margin-left: 16px; }
+</style>
+</head>
+<body>
+<div id="tabs">
+  <div id="tablist"></div>
+  <button id="newtab" title="Nuova scheda (Ctrl+T)">+</button>
+</div>
+<div id="nav">
+  <button class="icon" id="back" title="Indietro (Alt+sinistra)">&#8592;</button>
+  <button class="icon" id="fwd" title="Avanti (Alt+destra)">&#8594;</button>
+  <button class="icon" id="reload" title="Ricarica (Ctrl+R)">&#8635;</button>
+  <button class="icon" id="home" title="Pagina iniziale">&#8962;</button>
+  <input id="url" spellcheck="false" autocomplete="off" placeholder="Cerca o digita un indirizzo">
+  <button class="icon" id="star" title="Segnalibro (Ctrl+D)">&#9734;</button>
+  <button class="icon" id="menuBtn" title="Menu">&#9776;</button>
+</div>
+<div id="menu">
+  <button data-cmd="newTab">Nuova scheda <small>Ctrl+T</small></button>
+  <button data-cmd="privateWindow">Nuova finestra privata <small>Ctrl+Shift+N</small></button>
+  <button data-cmd="books">Segnalibri <small>Ctrl+Shift+O</small></button>
+  <button data-cmd="history">Cronologia <small>Ctrl+H</small></button>
+  <button data-cmd="downloads">Download <small>Ctrl+J</small></button>
+  <button data-cmd="find">Trova nella pagina <small>Ctrl+F</small></button>
+  <button data-cmd="zoomIn">Zoom avanti <small>Ctrl++</small></button>
+  <button data-cmd="zoomOut">Zoom indietro <small>Ctrl+-</small></button>
+  <button data-cmd="zoomReset">Zoom 100% <small>Ctrl+0</small></button>
+  <button data-cmd="print">Stampa <small>Ctrl+P</small></button>
+  <button data-cmd="devtools">Strumenti sviluppatore <small>F12</small></button>
+  <button data-cmd="import">Importa da Chrome…</button>
+  <button data-cmd="settings">Impostazioni</button>
+</div>
+<script>
+  const send = (cmd, arg) => window.ipc.postMessage(JSON.stringify({ cmd, arg }));
+  const $ = (id) => document.getElementById(id);
+
+  function render(state) {
+    const list = $('tablist');
+    list.textContent = '';
+    (state.tabs || []).forEach((t) => {
+      const el = document.createElement('div');
+      el.className = 'tab' + (t.active ? ' active' : '');
+      el.title = t.url || '';
+      el.addEventListener('click', () => send('switchTab', t.id));
+      const label = document.createElement('span');
+      label.textContent = t.title || 'Nuova scheda';
+      const close = document.createElement('b');
+      close.textContent = '\u00d7';
+      close.title = 'Chiudi scheda';
+      close.addEventListener('click', (e) => { e.stopPropagation(); send('closeTab', t.id); });
+      el.append(label, close);
+      list.append(el);
+    });
+    const url = $('url');
+    if (document.activeElement !== url) url.value = state.url || '';
+    $('star').classList.toggle('on', !!state.starred);
+  }
+  window.render = render;
+
+  $('newtab').addEventListener('click', () => send('newTab'));
+  $('back').addEventListener('click', () => send('back'));
+  $('fwd').addEventListener('click', () => send('forward'));
+  $('reload').addEventListener('click', () => send('reload'));
+  $('home').addEventListener('click', () => send('home'));
+  $('star').addEventListener('click', () => send('star'));
+  $('menuBtn').addEventListener('click', () => $('menu').classList.toggle('open'));
+  document.querySelectorAll('#menu button').forEach((b) => {
+    b.addEventListener('click', () => { $('menu').classList.remove('open'); send(b.dataset.cmd); });
+  });
+  $('url').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') send('navigate', e.target.value);
+    if (e.key === 'Escape') send('focusPage');
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#menu') && !e.target.closest('#menuBtn')) $('menu').classList.remove('open');
+  });
+  render({ tabs: [], url: '', starred: false });
+</script>
+</body>
+</html>

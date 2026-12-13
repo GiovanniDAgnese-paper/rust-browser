@@ -48,6 +48,25 @@ cookie da Chrome, Chromium, Edge, Brave, Vivaldi e Opera.
 | F12 | Strumenti sviluppatore |
 | Esc | Chiudi barra di ricerca |
 
+## Windows 11: eseguibile pronto
+
+Ogni push su `master` compila il port nativo Windows su GitHub Actions e pubblica
+il file `.exe`:
+
+**Download:** <https://github.com/GiovanniDAgnese-paper/rust-browser/releases/download/windows-latest/rust-browser.exe>
+
+Requisiti: Windows 11 e Microsoft Edge WebView2 Runtime (già presente su Windows
+aggiornato). Non serve installare nulla: il `.exe` è autonomo.
+
+Il port Windows (`win/`) usa **WebView2** (il motore di Edge) tramite i crate
+`wry` e `tao`. Funzioni presenti: schede, navigazione, ricerca, segnalibri,
+cronologia, download, trova nella pagina, zoom, stampa, strumenti sviluppatore,
+finestra privata e import di segnalibri e cronologia da Chrome, Edge, Brave,
+Opera, Chromium, Vivaldi. I cookie di Chrome su Windows non sono importabili
+(cifratura DPAPI legata all'account Windows).
+
+La guida passo passo è in [docs/INSTALL-WINDOWS-11.md](docs/INSTALL-WINDOWS-11.md).
+
 ## Requisiti (Linux)
 
 - Rust stabile (`rustup`)
@@ -113,9 +132,13 @@ Una build **nativa** per Windows 11 richiede un port dell'interfaccia a WebView2
 ## Struttura
 
 ```
-src/main.rs            interfaccia GTK, schede, navigazione, dialoghi
+src/main.rs            browser Linux: interfaccia GTK, schede, navigazione, dialoghi
 src/store.rs           storage SQLite: segnalibri, cronologia, download, impostazioni
-src/chrome_import.rs   lettura profili Chrome e decifratura cookie
+src/chrome_import.rs   lettura profili Chrome e decifratura cookie (Linux)
+win/src/main.rs        browser Windows: finestra tao + pagine WebView2 (wry)
+win/src/store.rs       storage SQLite del port Windows
+win/src/chrome_import.rs  import da Chrome/Edge/Brave su Windows
+win/src/ui.html        barra strumenti e schede del port Windows
 ```
 
 ## Test

@@ -1,7 +1,36 @@
 # Installare RustBrowser su Windows 11
 
-RustBrowser usa GTK3 e WebKitGTK, che sono librerie Linux. Su Windows 11 gira
-dentro **WSL2** con **WSLg**: WSLg mostra le finestre Linux direttamente sul
+Ci sono due modi. Scegli il primo se vuoi solo usare il browser.
+
+| Modo | Cosa ottieni | Tempo |
+| --- | --- | --- |
+| A. Eseguibile `.exe` | Browser nativo con WebView2, nessuna installazione | 1 minuto |
+| B. WSL2 | Build Linux con GTK3/WebKitGTK, compilata da te | 20 minuti |
+
+## Modo A — Eseguibile pronto (consigliato)
+
+1. Scarica il file: <https://github.com/GiovanniDAgnese-paper/rust-browser/releases/download/windows-latest/rust-browser.exe>
+2. Se Windows mostra "Windows ha protetto il PC": fai clic su **Ulteriori informazioni** → **Esegui comunque**. Il file non ha una firma digitale a pagamento.
+3. Metti `rust-browser.exe` in una cartella tua, per esempio `C:\Program Files\RustBrowser\`.
+4. Fai doppio clic su `rust-browser.exe`.
+
+Requisiti: Windows 11 e Microsoft Edge WebView2 Runtime. Su Windows 11 aggiornato
+il runtime è già presente. Se il programma non si apre, installa il runtime da
+<https://developer.microsoft.com/microsoft-edge/webview2/> (versione *Evergreen
+Bootstrapper*).
+
+Per un collegamento sul desktop: clic destro su `rust-browser.exe` → **Mostra altre
+opzioni** → **Invia a** → **Desktop (crea collegamento)**.
+
+Dati salvati in `%LOCALAPPDATA%\RustBrowser\browser.db`.
+
+Il file `.exe` è compilato automaticamente da GitHub Actions a ogni push. La
+sezione sotto spiega la build manuale con WSL2, che usa il motore WebKitGTK.
+
+## Modo B — WSL2
+
+RustBrowser per Linux usa GTK3 e WebKitGTK, che sono librerie Linux. Su Windows 11
+gira dentro **WSL2** con **WSLg**: WSLg mostra le finestre Linux direttamente sul
 desktop di Windows. Non serve installare un server grafico separato.
 
 Tempo richiesto: circa 20 minuti. Spazio su disco: circa 4 GB.
