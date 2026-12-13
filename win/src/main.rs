@@ -20,7 +20,7 @@ use wry::{NewWindowResponse, PageLoadEvent, Rect, WebView, WebViewBuilder};
 
 const UI_HTML: &str = include_str!("ui.html");
 const TOOLBAR_H: f64 = 88.0;
-const DEFAULT_HOME: &str = "https://duckduckgo.com/";
+const DEFAULT_HOME: &str = "about:blank";
 
 enum User {
     Ui { win: usize, body: String },
@@ -134,7 +134,7 @@ impl App {
 
     fn search_url(&self, query: &str) -> String {
         let q = percent_encode(query);
-        match self.db.setting("searchengine", "duckduckgo").as_str() {
+        match self.db.setting("searchengine", "google").as_str() {
             "google" => format!("https://www.google.com/search?q={}", q),
             "bing" => format!("https://www.bing.com/search?q={}", q),
             _ => format!("https://duckduckgo.com/?q={}", q),
@@ -630,7 +630,7 @@ impl App {
 
     fn open_settings(&mut self, elwt: &EventLoopWindowTarget<User>) {
         let homepage = html_escape(&self.homepage());
-        let engine = self.db.setting("searchengine", "duckduckgo");
+        let engine = self.db.setting("searchengine", "google");
         let opt = |id: &str, name: &str| {
             format!(
                 "<option value=\"{}\"{}>{}</option>",

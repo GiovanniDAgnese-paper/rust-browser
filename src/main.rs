@@ -19,7 +19,7 @@ use webkit2gtk::{
 };
 
 const APP_ID: &str = "org.rustbrowser.RustBrowser";
-const DEFAULT_HOME: &str = "https://duckduckgo.com/";
+const DEFAULT_HOME: &str = "about:blank";
 const CHROME_UA: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 struct TabData {
@@ -650,7 +650,7 @@ impl App {
 
     fn search_url(&self, query: &str) -> String {
         let q = percent_encode(query);
-        match self.db.setting("searchengine", "duckduckgo").as_str() {
+        match self.db.setting("searchengine", "google").as_str() {
             "google" => format!("https://www.google.com/search?q={}", q),
             "bing" => format!("https://www.bing.com/search?q={}", q),
             _ => format!("https://duckduckgo.com/?q={}", q),
@@ -739,7 +739,7 @@ impl App {
             .map(|s| s.to_string())
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| "Nuova scheda".to_string());
-        self.window.set_title(&title);
+        self.window.set_title(&format!("{} — RustBrowser", title));
         let starred = self.db.bookmark_has(&uri);
         self.star_btn.set_image(Some(&gtk::Image::from_icon_name(
             Some(if starred {
@@ -800,7 +800,7 @@ impl App {
             }
         }
         if self.is_current(view) {
-            self.window.set_title(&title);
+            self.window.set_title(&format!("{} — RustBrowser", title));
         }
     }
 
@@ -1209,7 +1209,7 @@ impl App {
         engine.append(Some("duckduckgo"), "DuckDuckGo");
         engine.append(Some("google"), "Google");
         engine.append(Some("bing"), "Bing");
-        engine.set_active_id(Some(&self.db.setting("searchengine", "duckduckgo")));
+        engine.set_active_id(Some(&self.db.setting("searchengine", "google")));
         grid.attach(&engine_label, 0, 1, 1, 1);
         grid.attach(&engine, 1, 1, 1, 1);
 
