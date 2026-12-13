@@ -15,7 +15,7 @@ cookie da Chrome, Chromium, Edge, Brave, Vivaldi e Opera.
 
 - Schede multiple (trascinabili), nuova scheda, riapri scheda chiusa
 - Finestra privata con archivio dati isolato ed effimero
-- Barra indirizzi con ricerca (DuckDuckGo, Google, Bing) e riconoscimento degli host
+- Avvio su `https://www.google.com/`; barra indirizzi con ricerca (Google predefinito, DuckDuckGo, Bing) e riconoscimento degli host
 - Indietro, avanti, ricarica, stop, pagina iniziale
 - Segnalibri: stella in barra e gestore con ricerca ed eliminazione
 - Cronologia con ricerca, eliminazione singola e cancellazione totale

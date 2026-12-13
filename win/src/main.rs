@@ -20,7 +20,7 @@ use wry::{NewWindowResponse, PageLoadEvent, Rect, WebView, WebViewBuilder};
 
 const UI_HTML: &str = include_str!("ui.html");
 const TOOLBAR_H: f64 = 88.0;
-const DEFAULT_HOME: &str = "about:blank";
+const DEFAULT_HOME: &str = "https://www.google.com/";
 
 enum User {
     Ui { win: usize, body: String },
@@ -59,6 +59,7 @@ struct App {
     dialogs: Vec<DialogWin>,
     mods: ModifiersState,
     next_tab: u32,
+    closed: Vec<String>,
 }
 
 // ---------------------------------------------------------------- helpers
@@ -415,6 +416,12 @@ impl App {
             return;
         };
         let tab = bw.tabs.remove(pos);
+        if tab.url.starts_with("http") {
+            self.closed.push(tab.url.clone());
+            if self.closed.len() > 25 {
+                self.closed.remove(0);
+            }
+        }
         let _ = tab.view.set_visible(false);
         if bw.tabs.is_empty() {
             self.create_tab(wi, None, true);
@@ -425,6 +432,13 @@ impl App {
         }
         self.relayout(wi);
         self.push_state(wi);
+    }
+
+    fn reopen_tab(&mut self, wi: usize) {
+        let Some(url) = self.closed.pop() else {
+            return;
+        };
+        self.create_tab(wi, Some(url), true);
     }
 
     fn switch_tab(&mut self, wi: usize, tid: u32) {
@@ -962,8 +976,7 @@ ai siti serve una nuova login.</p>",
         match event.physical_key {
             KeyCode::KeyT => {
                 if shift {
-                    // Reopen the last closed tab is not tracked yet: open home instead.
-                    self.create_tab(wi, None, true);
+                    self.reopen_tab(wi);
                 } else {
                     self.create_tab(wi, None, true);
                 }
@@ -1020,6 +1033,7 @@ fn main() {
         dialogs: Vec::new(),
         mods: ModifiersState::empty(),
         next_tab: 1,
+        closed: Vec::new(),
     }));
     app.borrow_mut().me = Rc::downgrade(&app);
 

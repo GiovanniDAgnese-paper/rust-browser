@@ -19,7 +19,7 @@ use webkit2gtk::{
 };
 
 const APP_ID: &str = "org.rustbrowser.RustBrowser";
-const DEFAULT_HOME: &str = "about:blank";
+const DEFAULT_HOME: &str = "https://www.google.com/";
 const CHROME_UA: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 struct TabData {
