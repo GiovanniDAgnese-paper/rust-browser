@@ -14,7 +14,7 @@ path = "src/main.rs"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde_json = "1.0.157"
 tao = "0.38.0"
-wry = "0.58.2"
+wry = { version = "0.58.2", features = ["devtools"] }
 
 [profile.release]
 opt-level = 2
