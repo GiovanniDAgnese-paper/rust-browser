@@ -486,7 +486,7 @@ impl App {
             .iter()
             .filter(|w| !w.private)
             .flat_map(|w| w.tabs.iter().map(|t| t.url.clone()))
-            .filter(|u| u.starts_with("http"))
+            .filter(|u| u.starts_with("http") && !u.contains("accounts.google.com"))
             .collect();
         if let Ok(raw) = serde_json::to_string(&urls) {
             self.db.meta_set("session", &raw);

@@ -977,7 +977,7 @@ impl App {
             .tabs_vec()
             .iter()
             .filter_map(|t| t.webview.uri().map(|s| s.to_string()))
-            .filter(|u| !u.is_empty())
+            .filter(|u| !u.is_empty() && !u.contains("accounts.google.com"))
             .collect();
         if let Ok(json) = serde_json::to_string(&urls) {
             self.db.meta_set("session", &json);
